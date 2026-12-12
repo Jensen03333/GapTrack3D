@@ -1,0 +1,5 @@
+# Preserve the byte representation used by the frozen input manifest.
+* -text
+
+*.csv whitespace=cr-at-eol
+*.html whitespace=cr-at-eol

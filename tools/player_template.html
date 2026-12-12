@@ -1,0 +1,668 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>GapTrack3D · 轨迹恢复对照</title>
+<style>
+:root {
+  --bg:#0e1319; --panel:#161d25; --line:#2a343f; --text:#edf3fa; --muted:#96a6b9;
+  --blue:#88b9ff; --green:#62dfbc; --amber:#ffbf73; --violet:#dfafff;
+  --mono:"Cascadia Mono",Consolas,"Liberation Mono",monospace;
+  font:14px/1.5 "Segoe UI","Microsoft YaHei UI","PingFang SC",sans-serif;
+  color:var(--text); background:var(--bg); color-scheme:dark;
+}
+* { box-sizing:border-box }
+body,h1,h2,p { margin:0 }
+body { padding:0 clamp(12px,2.65vw,56px) }
+main { max-width:1920px; margin:auto; display:flex; flex-direction:column; gap:12px; min-height:100vh; min-height:100dvh; padding-bottom:12px }
+header,.brand,.cluster,.mode,.method,.transport,.toolrow,.legend,.legend span,.control,.readout,.bar,.foot,
+.source,.caption,.switch,.tag { display:flex; align-items:center }
+header,.bar,.method,.toolrow,.foot { justify-content:space-between }
+header { min-height:60px; border-bottom:1px solid var(--line); gap:12px }
+.brand { gap:12px }
+.brand>svg { width:34px; height:34px }
+h1 { font-size:21px; font-weight:680; letter-spacing:-.7px; line-height:1.15 }
+h1 b { font-weight:680; color:var(--green) }
+.brand span { color:#bdc9d9; border-left:1px solid #384554; padding-left:15px; margin-left:3px; white-space:nowrap }
+.source { color:var(--muted); font-size:12px; gap:9px }
+.source:before { content:""; width:6px; height:6px; border-radius:50%; background:var(--green); box-shadow:0 0 8px #62dfbc38 }
+.source.synthetic:before { background:var(--amber) }
+.cluster,.mode,.bar,.toolrow,.readout,.foot { gap:10px }
+button,select { font:inherit; color:inherit; background:#1a232e; border:1px solid #334151; border-radius:7px; height:36px; cursor:pointer; padding:0 13px; line-height:1.35 }
+button { display:inline-flex; justify-content:center; align-items:center; gap:6px; white-space:nowrap }
+button:hover:not(:disabled), select:hover { background:#263344; border-color:#526478 }
+button:disabled { opacity:.36; cursor:default }
+button svg { width:17px; height:17px; flex:none }
+button.square { padding:0; width:36px }
+button,select,input { outline-offset:3px; outline-color:var(--green); accent-color:var(--green) }
+button:focus-visible,select:focus-visible,input:focus-visible { outline:2px solid var(--green) }
+[hidden] { display:none!important }
+.cluster { min-width:0 }
+.case-block { flex:1; gap:7px; max-width:650px }
+.case-block button { flex:none }
+.case-block select { flex:1; max-width:510px; width:100px; min-width:0; font-weight:550; text-overflow:ellipsis }
+.mode { border:1px solid var(--line); padding:3px; background:#121920; border-radius:9px; gap:3px }
+.mode button { height:28px; border-radius:5px; border:1px solid transparent; background:none; color:var(--muted); font-size:13px }
+.mode button[aria-pressed=true] { background:#293646; color:var(--text); border-color:#425269; box-shadow:0 1px 3px #0003 }
+.switch { white-space:nowrap; cursor:pointer; font-size:13px; gap:8px; margin-left:8px }
+.switch input { appearance:none; position:relative; margin:0; width:32px; height:18px; border-radius:15px; background:#354353; cursor:pointer; border:1px solid #465568 }
+.switch input::after { content:""; position:absolute; left:2px; top:2px; width:12px; height:12px; border-radius:50%; background:#d1dce7; transition:transform .14s }
+.switch input:checked { background:var(--violet); border-color:var(--violet) }
+.switch input:checked::after { transform:translateX(14px); background:#31203a }
+.stage { display:grid; gap:14px; grid-template-columns:repeat(2,minmax(0,1fr)); flex:1 0 auto }
+article { display:flex; flex-direction:column; border-radius:12px; border:1px solid var(--line); background:var(--panel); overflow:hidden; min-width:0; --accent:var(--blue) }
+article+article { --accent:var(--green) }
+.method { padding:10px 16px; gap:10px; border-bottom:1px solid var(--line) }
+.method h2 { font-size:15px; font-weight:620; display:flex; gap:10px; align-items:center; white-space:nowrap }
+.method b { font:700 14px var(--mono); letter-spacing:.3px; color:var(--accent); padding:4px 7px; border-radius:5px; background:color-mix(in srgb,var(--accent) 12%,transparent) }
+.counts { color:var(--muted); font-size:12px; font-variant-numeric:tabular-nums; white-space:nowrap }
+.plot { position:relative; flex:1 0 268px; min-height:268px; background:#10171f; overflow:hidden }
+canvas { display:block; width:100%; height:100%; position:absolute; inset:0; touch-action:none; cursor:grab }
+canvas:active { cursor:grabbing }
+.caption { padding:9px 14px; border-top:1px solid var(--line); min-height:46px; gap:10px; font-size:13px }
+.tag { flex-shrink:0; gap:5px; padding:3px 8px; font:600 12px/1.5 var(--mono),"Microsoft YaHei UI",sans-serif; background:#10171f; color:var(--accent); border-radius:5px }
+.detail { min-width:0; color:#dae4ee; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-variant-numeric:tabular-nums }
+.detail.warn { color:var(--amber) }
+.legend { flex-wrap:wrap; color:#b6c3d1; gap:8px 20px; font-size:12px }
+.legend span { gap:7px; white-space:nowrap }
+.legend i { width:17px; height:10px; border:1px solid #c5cedb; border-radius:1px }
+i.observed { border:2px solid var(--green); background:#62dfbc25 }
+i.lost { border:1.5px dashed var(--amber) }
+i.gate { width:14px; height:14px; border-radius:50%; border:1px dashed #75dfc0 }
+i.gt { border:1px solid var(--violet) }
+i.choice { height:1px; border:none; background:#ffc579; position:relative }
+i.choice::after { content:""; position:absolute; width:5px; height:5px; background:#ffc579; border-radius:50%; top:-2px; right:0 }
+.toolrow { padding:0 3px }
+.zoom { display:flex; align-items:center; gap:5px; flex-shrink:0 }
+.zoom button { height:28px; padding:0 9px; font-size:12px; color:#c3cfdd; background:transparent; border-color:#34404e; border-radius:5px }
+.zoom button.square { font-size:17px; width:28px }
+.zoom #scale { font:12px var(--mono); color:var(--muted); width:40px; text-align:center }
+.transport { background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:12px 15px; gap:18px; min-height:72px }
+.control { gap:6px }
+.control button { border-color:transparent; background:transparent }
+.control button:not(#play) svg { width:19px; height:19px }
+#play { height:42px; width:42px; color:#09291f; background:var(--green); border-radius:50%; padding:0 }
+#play:hover { background:#87efd2; border-color:#87efd2 }
+#play svg { width:20px; height:20px }
+.readout { white-space:nowrap; gap:7px; color:var(--muted); font-size:12px }
+.readout strong { font:650 21px var(--mono); color:var(--text) }
+.timeline { flex:1; position:relative; height:32px; min-width:60px; margin:0 5px }
+.rail { position:absolute; inset:13px 0; background:#374454; border-radius:9px }
+#progress { height:100%; width:0; border-radius:9px; background:var(--green) }
+#gap { position:absolute; top:-4px; height:14px; background:#ffbd7244; border-inline:1px solid var(--amber) }
+#return-mark { position:absolute; top:-5px; height:16px; width:2px; background:var(--violet) }
+#seek { position:absolute; height:32px; width:calc(100% + 16px); left:-8px; top:0; margin:0; appearance:none; background:transparent; cursor:pointer }
+#seek::-webkit-slider-runnable-track { background:none; height:16px }
+#seek::-webkit-slider-thumb { appearance:none; width:16px; height:16px; background:#e6fff7; border:3px solid #42c4a2; border-radius:50%; box-shadow:0 1px 7px #0008 }
+#seek::-moz-range-thumb { width:11px; height:11px; background:#e6fff7; border:3px solid #42c4a2; border-radius:50% }
+#speed { font-size:13px; height:32px; padding:0 7px }
+#inspector { padding:10px 14px; display:flex; flex-wrap:wrap; gap:6px 14px; font-size:13px; color:#ccd5e1; border-left:3px solid var(--violet); background:#211f2d; border-radius:0 6px 6px 0 }
+#truth { color:var(--violet); font-weight:600 }
+#phase { color:var(--amber) }
+.foot { color:#8fa0b3; font-size:12px; flex-wrap:wrap; padding:0 2px }
+#issue { margin:auto; font-size:16px; padding:32px; border:1px solid var(--line); border-radius:8px; background:var(--panel) }
+@media(min-width:1600px) and (min-height:850px) {
+  main { gap:16px }
+  header { min-height:72px }
+  .method,.caption { padding:14px 18px }
+  .detail,.tag,.legend { font-size:14px }
+}
+@media(max-height:735px) {
+  main { gap:8px; padding-bottom:8px }
+  header { min-height:48px }
+  .method { padding-block:7px }
+  .caption { min-height:39px; padding-block:6px }
+  .transport { min-height:58px; padding-block:7px }
+  #inspector { padding-block:6px }
+}
+@media(max-width:970px) {
+  .foot,.legend,.transport { gap:9px }
+  .stage { gap:9px }
+  .method { padding-inline:11px }
+  .method h2 { font-size:14px; gap:7px }
+  .counts { font-size:11px }
+  .caption { padding-inline:8px; gap:6px }
+  .detail { font-size:12px }
+  .mode button { padding:0 9px }
+  .source { font-size:11px }
+  .legend { gap:6px 12px }
+  .switch { margin-left:0 }
+  .readout { gap:5px }
+  .foot span:first-child { display:none }
+}
+@media(max-width:740px) {
+  header { min-height:50px }
+  .brand { gap:7px }
+  .brand span,.source:before { display:none }
+  .bar { flex-wrap:wrap; gap:8px }
+  .case-block { min-width:100%; max-width:none }
+  .case-block select { max-width:none }
+  .bar>.cluster:last-child { width:100%; justify-content:space-between }
+  .stage { grid-template-columns:minmax(0,1fr) }
+  .plot { min-height:290px }
+  .transport { flex-wrap:wrap; padding:7px 10px; justify-content:space-between; position:sticky; bottom:5px; z-index:3; box-shadow:0 5px 20px #0007; gap:1px }
+  .timeline { flex:1 0 calc(100% - 16px); order:-1; margin:0 8px }
+  .toolrow { align-items:start }
+  .zoom #scale,.zoom button#fit { display:none }
+  .zoom { gap:4px }
+  .readout strong { font-size:17px }
+  .readout { font-size:11px }
+  .source { max-width:45%; text-align:right }
+  .control { gap:1px }
+  .control button.square { width:29px }
+  #play { height:36px; width:36px }
+}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div class="brand">
+      <svg viewBox="0 0 36 36" fill="none" aria-hidden="true">
+        <path d="M3 12V4h8M24 4h8v8M32 24v8h-8M11 32H3v-8" stroke="#73879c" stroke-width="2" stroke-linejoin="round"/>
+        <path d="M7 25l7-7m6-2l8-8" stroke="#62dfbc" stroke-linecap="round" stroke-width="2.5"/>
+        <path d="M13.5 18.5l7-3" stroke="#d7f8ef" stroke-width="2" stroke-linecap="round" stroke-dasharray="1 4"/>
+        <circle cx="7" cy="25" r="3" fill="#62dfbc"/><circle cx="28" cy="8" r="3" fill="#62dfbc"/>
+      </svg>
+      <h1>GapTrack<b>3D</b></h1><span>轨迹恢复对照</span>
+    </div>
+    <div class="source" id="source">KITTI Tracking · PointRCNN</div>
+  </header>
+  <div id="issue" role="alert" hidden></div>
+  <section class="bar" aria-label="回放设置">
+    <div class="cluster case-block">
+      <button class="square" id="prior" aria-label="上一个片段" title="上一个片段 ["><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2"/></svg></button>
+      <select id="scenario" aria-label="选择片段"></select>
+      <button class="square" id="nextCase" aria-label="下一个片段" title="下一个片段 ]"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2"/></svg></button>
+    </div>
+    <div class="cluster">
+      <div class="mode" role="group" aria-label="输入来源">
+        <button id="original" aria-pressed="false">原始输入</button>
+        <button id="controlled" aria-pressed="true">受控输入</button>
+      </div>
+      <label class="switch" title="显示参考标注、人工删框区间与离线判定"><input type="checkbox" id="offline" role="switch">离线评估</label>
+    </div>
+  </section>
+  <section class="stage" aria-label="同步俯视图">
+    <article id="E2">
+      <div class="method"><h2><b>E2</b>延长保留期</h2><span class="counts"></span></div>
+      <div class="plot"><canvas aria-label="E2 旋转框交并比关联" role="img"></canvas></div>
+      <div class="caption"><span class="tag"></span><span class="detail"></span></div>
+    </article>
+    <article id="E5">
+      <div class="method"><h2><b>E5</b>双向歧义拒绝</h2><span class="counts"></span></div>
+      <div class="plot"><canvas aria-label="E5 分阶段匹配与歧义拒绝" role="img"></canvas></div>
+      <div class="caption"><span class="tag"></span><span class="detail"></span></div>
+    </article>
+  </section>
+  <section class="toolrow">
+    <div class="legend">
+      <span><i></i>检测框</span><span><i class="observed"></i>已确认轨迹</span>
+      <span><i class="lost"></i>暂失预测</span><span><i class="choice"></i>候选关联</span>
+      <span id="gate-key"><i class="gate"></i>距离门限</span><span id="gt-key" hidden><i class="gt"></i>参考标注</span>
+    </div>
+    <div class="zoom">
+      <button class="square" id="less" aria-label="缩小">−</button><span id="scale">100%</span><button class="square" id="more" aria-label="放大">+</button>
+      <button id="fit" title="重置两侧视野与轨迹选择">适配视野</button>
+    </div>
+  </section>
+  <aside id="inspector" hidden><span id="truth"></span><span id="phase"></span><span id="note"></span></aside>
+  <section class="transport" aria-label="播放控制">
+    <div class="control">
+      <button class="square" id="prev" title="上一帧 ←" aria-label="上一帧"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M5 4h2.5v16H5zm4 8 10-8v16z"/></svg></button>
+      <button id="play" title="播放 / 暂停 · 空格" aria-label="播放"><svg viewBox="0 0 24 24" fill="currentColor"><path id="glyph" d="M6 3l15 9-15 9Z"/></svg></button>
+      <button class="square" id="next" title="下一帧 →" aria-label="下一帧"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M16.5 4H19v16h-2.5zM5 4l10 8L5 20z"/></svg></button>
+    </div>
+    <div class="readout">帧 <strong id="number">0</strong> / <span id="last">0</span></div>
+    <div class="timeline">
+      <div class="rail"><div id="progress"></div><div id="gap" hidden></div><div id="return-mark" hidden></div></div>
+      <input type="range" min="0" value="0" step="1" id="seek" aria-label="帧位置">
+    </div>
+    <select id="speed" aria-label="回放帧率" title="回放速度，不代表处理性能">
+      <option value="1">1 帧/秒</option><option value="2">2 帧/秒</option><option value="4" selected>4 帧/秒</option>
+      <option value="8">8 帧/秒</option><option value="10">10 帧/秒</option>
+    </select>
+  </section>
+  <footer class="foot">
+    <span>空格播放或暂停　← → 逐帧　点击框查看轨迹　拖动平移，双击复位</span>
+    <span>本地非商业研究 · KITTI / PointRCNN · AB3DMOT</span>
+  </footer>
+</main>
+<script id="dataset" type="application/json">__GAPTRACK_DATA__</script>
+<script>
+'use strict';
+(() => {
+const $ = id => document.getElementById(id);
+let data;
+try {
+  data = JSON.parse($('dataset').textContent);
+  if (!data.cases?.length || data.cases.some(c => !c.original?.length)) throw Error();
+} catch (error) {
+  $('issue').textContent = '没有可回放的帧。请通过项目的回放生成命令创建完整 HTML 文件。';
+  $('issue').hidden = false;
+  document.querySelectorAll('main>section, main>footer').forEach(el => el.hidden = true);
+  return;
+}
+const cases = data.cases, cfg = data.config || {}, methods = ['E2','E5'];
+const accent = {E2:'#88b9ff', E5:'#62dfbc'}, amber = '#ffbf73', purple = '#dfafff';
+const clamp = (x,a,b) => Math.max(a,Math.min(b,x)), pad = n => String(n).padStart(2,'0');
+const num = (value,d=2) => Number.isFinite(value) ? value.toFixed(d) : '—';
+const reasonText = {
+  low_iou:'重叠不足', distance:'超出距离门限', size:'尺寸不相容', mahalanobis:'运动不相容',
+  ambiguous_track:'一条轨迹有多个相近候选', ambiguous_detection:'多条轨迹竞争同一检测',
+  ambiguous_both:'双向候选代价接近', competition:'分配给其他轨迹',
+  expired:'超过保留期', unconfirmed_miss:'候选未获确认'
+};
+const panels = methods.map(method => {
+  const el=$(method), canvas=el.querySelector('canvas');
+  return {method, canvas, ctx:canvas.getContext('2d'), counts:el.querySelector('.counts'),
+          tag:el.querySelector('.tag'), detail:el.querySelector('.detail'), hit:[], selected:null};
+});
+let index=0, pos=0, mode='controlled', offline=false, timer=null, camera={zoom:1,dx:0,dz:0};
+const scenario = () => cases[index];
+const records = () => scenario()[mode];
+const current = () => records()[pos];
+const hasControlled = c => !!(c.start!=null && c.controlled?.length);
+const D = Number(cfg.distance_max ?? 5);
+$('gate-key').lastChild.textContent = '距离门限 ' + D + ' m';
+cases.forEach((c,i) => {
+  const label = c.kind==='synthetic' ? '合成样例' : '序列 '+c.seq;
+  $('scenario').add(new Option(pad(i+1)+'　'+label+' · '+c.title, String(i)));
+});
+function focusFor(panel,side) {
+  if(panel.selected!=null) return panel.selected;
+  if(side.old_id!=null) return side.old_id;
+  const events=side.events || [];
+  return events.find(e=>e.event==='reactivated')?.id ??
+    events.find(e=>e.reason?.startsWith('ambiguous_'))?.id ??
+    side.views.find(v=>v.state==='lost')?.id ?? side.views.find(v=>v.state==='confirmed')?.id ??
+    side.views[0]?.id ?? null;
+}
+function describe(panel,side,id) {
+  const v=side.views.find(v=>v.id===id), events=(side.events||[]).filter(e=>e.id===id);
+  const accepted=events.find(e=>['reactivated','matched','confirmed'].includes(e.event));
+  const chosen=events.find(e=>e.event==='candidate' && e.row===accepted?.row);
+  const candidates=events.filter(e=>e.event==='candidate');
+  const reject=events.filter(e=>e.event==='rejected').sort((a,b)=>{
+    const key=e=>e.reason?.startsWith('ambiguous_') ? -5 : e.reason==='competition' ? -4 :
+      e.reason==='low_iou' ? -(e.iou||0) : (e.distance ?? Infinity);
+    return key(a)-key(b);
+  })[0];
+  const terminal=events.find(e=>e.event==='terminated');
+  const newTrack=terminal && reject?.reason==='low_iou' && reject.iou>0
+    ? (side.events||[]).find(e=>e.event==='created' && e.row===reject.row) : null;
+  const active=side.views.filter(v=>v.state==='confirmed').length;
+  const lost=side.views.filter(v=>v.state==='lost').length;
+  panel.counts.textContent='确认 '+active+'　暂失 '+lost;
+  panel.tag.textContent=id==null ? '—' : (side.old_id===id?'旧 ID ':'ID ')+id;
+  let message='';
+  if(accepted) {
+    const action={reactivated:'重新关联',matched:'匹配',confirmed:'确认建轨'}[accepted.event];
+    const metric=accepted.reason==='motion' ? 'd² '+num(accepted.cost) :
+        'IoU '+num(chosen?.iou ?? (1-accepted.cost));
+    const dist=Number.isFinite(chosen?.distance) ? ' · '+num(chosen.distance,1)+' m' : '';
+    message=(candidates.length>1?candidates.length+' 个候选 · ':'')+action+' → 行 '+accepted.row+' · '+metric+dist;
+  } else if(terminal) {
+    message='终止轨迹 · '+(reasonText[terminal.reason]||'未匹配');
+    if(newTrack)message+=' · 行 '+newTrack.row+' 新建 #'+newTrack.id;
+  } else if(v?.state==='lost') {
+    message='暂失 '+v.missed+' 帧';
+    if(reject) {
+      message+=' · '+(reasonText[reject.reason]||'拒绝关联');
+      if(reject.reason==='low_iou') message+=' · IoU '+num(reject.iou);
+      else if(reject.reason==='distance') message+=' · '+num(reject.distance,1)+' m';
+      else if(reject.reason==='mahalanobis') message+=' · d² '+num(reject.cost);
+    } else message+=' · 没有可用匹配';
+  } else if(v) {
+    message=(v.state==='tentative'?'候选轨迹':'已确认轨迹')+(v.row!=null?' · 检测行 '+v.row:'');
+  } else message=id==null?'当前帧无存活轨迹':'当前帧无此轨迹';
+  panel.detail.textContent=message;
+  panel.detail.title=message;
+  panel.detail.classList.toggle('warn',!!terminal || v?.state==='lost');
+  return {v,accepted,events,candidates,reject,newTrack};
+}
+function projection(w,h,bounds) {
+  const [xmin,xmax,zmin,zmax] = bounds || [-30,30,0,70];
+  const l=40,r=w-13,t=16,b=h-27;
+  const scale = camera.zoom*Math.min((r-l)/Math.max(.1,xmax-xmin),(b-t)/Math.max(.1,zmax-zmin));
+  const cx=(xmin+xmax)/2+camera.dx, cz=(zmin+zmax)/2+camera.dz;
+  const px=x=>(l+r)/2+(x-cx)*scale, py=z=>(t+b)/2-(z-cz)*scale;
+  return {l,r,t,b,scale,px,py,xlo:cx-(r-l)/(2*scale),xhi:cx+(r-l)/(2*scale),
+          zlo:cz-(b-t)/(2*scale),zhi:cz+(b-t)/(2*scale)};
+}
+function stepSize(scale) {
+  const s=45/scale, p=10**Math.floor(Math.log10(s));
+  return ([1,2,5,10].find(f=>f*p>=s) || 10)*p;
+}
+function grid(ctx,p,w,h) {
+  const {l,r,t,b,scale,px,py,xlo,xhi,zlo,zhi}=p, step=stepSize(scale);
+  ctx.font='11px Consolas, monospace';
+  ctx.fillStyle='#93a6ba';
+  ctx.lineWidth=1;
+  const fmt=n=>String(+n.toFixed(3));
+  function tick(a,b,i) {
+    ctx.strokeStyle=i===0?'#41566a':i%2===0?'#283744':'#1b2732';
+    ctx.beginPath();ctx.moveTo(...a);ctx.lineTo(...b);ctx.stroke();
+  }
+  ctx.textAlign='center';
+  for(let i=Math.ceil(xlo*2/step);i<=xhi*2/step;i++) {
+    const n=i*step/2, x=Math.round(px(n))+.5;
+    tick([x,t],[x,b],i);
+    if(i%2===0 && x<r-27) ctx.fillText(fmt(n),x,b+16);
+  }
+  ctx.textAlign='right';
+  for(let i=Math.ceil(zlo*2/step);i<=zhi*2/step;i++) {
+    const n=i*step/2, y=Math.round(py(n))+.5;
+    tick([l,y],[r,y],i);
+    if(i%2===0 && y>t+11) ctx.fillText(fmt(n),l-8,y+3.5);
+  }
+  ctx.fillStyle='#afc0d3';ctx.fillText('x / m',w-8,h-10);ctx.fillText('z / m',l-3,t+1);
+  ctx.strokeStyle='#3b4b5a';ctx.beginPath();ctx.moveTo(l,t);ctx.lineTo(l,b);ctx.lineTo(r,b);ctx.stroke();
+}
+// KITTI uses rotation about the down-facing y axis. Only the display z axis flips.
+function corners([x,z,yaw,length,width],p) {
+  const c=Math.cos(yaw),s=Math.sin(yaw);
+  return [[1,1],[1,-1],[-1,-1],[-1,1]].map(([a,b])=>{
+    const u=a*length/2, v=b*width/2;
+    return [p.px(x+c*u+s*v),p.py(z-s*u+c*v)];
+  });
+}
+function paint(panel,frame) {
+  const {canvas,ctx,method}=panel, side=frame[method], col=accent[method];
+  const width=canvas.clientWidth, height=canvas.clientHeight;
+  if(width<64 || height<64) return;
+  const ratio=Math.min(3,window.devicePixelRatio||1);
+  const realWidth=Math.round(width*ratio),realHeight=Math.round(height*ratio);
+  if(canvas.width!==realWidth || canvas.height!==realHeight) {
+    canvas.width=realWidth;canvas.height=realHeight;
+  }
+  ctx.setTransform(realWidth/width,0,0,realHeight/height,0,0);
+  ctx.clearRect(0,0,width,height);
+  const p=projection(width,height,scenario().bounds), {l,r,t,b,px,py,scale}=p;
+  panel.projection=p;panel.hit=[];
+  const id=focusFor(panel,side), {v,accepted,events,candidates,reject,newTrack}=describe(panel,side,id);
+  const dets=frame.dets||[], gt=frame.gt||[];
+  const prev=records()[pos-1]?.[method]?.views.find(a=>a.id===id);
+  const second=method==='E5' && (prev?.state==='lost'||accepted?.reason==='motion'||
+      events.some(e=>['motion','size','distance','mahalanobis'].includes(e.reason)));
+  const pred=v?.predicted || v?.box;
+  grid(ctx,p,width,height);
+  ctx.save();
+  ctx.beginPath();ctx.rect(l,t,r-l,b-t);ctx.clip();
+  ctx.lineCap='round';ctx.lineJoin='round';
+  const center=box=>[px(box[0]),py(box[1])];
+  const visible=([x,y],pad=0)=>x>=l-pad && x<=r+pad && y>=t-pad && y<=b+pad;
+  function line(a,b,color,w=1,dash=[]) {
+    ctx.strokeStyle=color;ctx.lineWidth=w;ctx.setLineDash(dash);
+    ctx.beginPath();ctx.moveTo(...a);ctx.lineTo(...b);ctx.stroke();
+  }
+  function dot([x,y],radius,color) {
+    ctx.fillStyle=color;ctx.beginPath();ctx.arc(x,y,radius,0,2*Math.PI);ctx.fill();
+  }
+  function drawBox(box,color,w,dash=[],fill='',heading=false) {
+    const pts=corners(box,p);
+    ctx.beginPath();ctx.moveTo(...pts[0]);for(const pt of pts.slice(1))ctx.lineTo(...pt);
+    ctx.closePath();
+    if(fill){ctx.fillStyle=fill;ctx.fill()}
+    ctx.setLineDash(dash);ctx.lineWidth=w;ctx.strokeStyle=color;ctx.stroke();
+    if(heading && box[3]*scale>13) {
+      const front=[(pts[0][0]+pts[1][0])/2,(pts[0][1]+pts[1][1])/2];
+      const c=center(box);
+      line([c[0]*.46+front[0]*.54,c[1]*.46+front[1]*.54],front,color,1.8);
+    }
+  }
+  if(second && pred) {
+    const [x,y]=center(pred);
+    ctx.beginPath();ctx.arc(x,y,D*scale,0,2*Math.PI);
+    ctx.fillStyle='#62dfbc09';ctx.fill();
+    ctx.setLineDash([5,5]);ctx.strokeStyle='#69c9b0b8';ctx.lineWidth=1.25;ctx.stroke();
+  }
+  if(visible([px(0),py(0)])) {
+    const x=px(0), y=py(0);
+    ctx.fillStyle='#73879b';ctx.beginPath();ctx.moveTo(x,y-9);ctx.lineTo(x-5,y-1);ctx.lineTo(x+5,y-1);ctx.fill();
+  }
+  const labels=[],occupied=[];
+  for(const obj of [...side.views,...dets,...(offline?gt:[])]) {
+    if(!obj.box)continue;
+    const pts=corners(obj.box,p);
+    const xs=pts.map(a=>a[0]),ys=pts.map(a=>a[1]);
+    occupied.push([Math.min(...xs),Math.min(...ys),Math.max(...xs),Math.max(...ys)]);
+  }
+  const queue=(pos,text,color,priority,strong=false,box=null)=>labels.push({pos,text,color,priority,strong,box});
+  if(offline) {
+    for(const g of gt) {
+      if(!g.box)continue;
+      const target=g.id===scenario().tid;
+      drawBox(g.box,target?purple:'#d6a1ff96',target?2:1,[2.5,2]);
+      if(target || (gt.length<=10 && scale>=6))queue(center(g.box),'GT '+g.id,purple,target?3:0,false,g.box);
+    }
+  }
+  for(const track of side.views) {
+    if(track.state==='tentative')continue;
+    const focused=track.id===id;
+    let last=track;
+    for(let j=pos-1;j>=Math.max(0,pos-16);j--) {
+      const prior=records()[j][method].views.find(a=>a.id===track.id);
+      if(!prior)break;
+      const missing=last.state==='lost'||prior.state==='lost';
+      const opacity=clamp((1-(pos-j)/19)*(focused?1:.64),.1,1);
+      ctx.globalAlpha=opacity;
+      line(center(prior.box),center(last.box),missing?amber:col,focused?2.2:1.5,missing?[3,3]:[]);
+      if(focused && (pos-j)%3===0)dot(center(prior.box),1.55,missing?amber:col);
+      last=prior;
+    }
+    ctx.globalAlpha=1;
+  }
+  for(const d of dets) {
+    drawBox(d.box,'#d8e4f4bf',1);
+    dot(center(d.box),1.2,'#e9f4ffbd');
+  }
+  if(pred && (second||accepted?.event==='reactivated'||v?.state==='lost'||candidates.length>1)) {
+    if(v.state!=='lost')drawBox(pred,amber,1.25,[3,3]);
+    const origin=center(pred);
+    const targets=candidates.slice().sort((a,b)=>(a.cost??0)-(b.cost??0));
+    for(const e of targets.slice(0,6)) {
+      const d=dets.find(x=>x.row===e.row);if(!d)continue;
+      const dest=center(d.box),picked=accepted?.row===e.row;
+      const color=picked?col:amber;
+      line(origin,dest,color,picked?2:1.4,picked?[]:[3,3]);
+      dot(dest,3.2,color);
+      if(picked||e===targets[0]||targets.length<=3)queue(dest,'行 '+d.row,color,2,false,d.box);
+    }
+    line([origin[0]-3,origin[1]],[origin[0]+3,origin[1]],amber,1.2);
+    line([origin[0],origin[1]-3],[origin[0],origin[1]+3],amber,1.2);
+  }
+  const ordered=side.views.slice().sort((a,b)=>Number(a.id===id)-Number(b.id===id));
+  for(const track of ordered) {
+    const lost=track.state==='lost',tentative=track.state==='tentative',focused=track.id===id;
+    const tint=lost?amber:tentative?'#9cabbc':col;
+    const point=center(track.box);
+    if(!visible(point,Math.max(track.box[3],track.box[4])*scale))continue;
+    drawBox(track.box,tint,focused?2.4:tentative?1:1.7,lost?[4,3]:tentative?[1,3]:[],
+            tint+(focused?'32':lost?'0b':'15'),!tentative);
+    panel.hit.push({id:track.id, point, radius:Math.max(10,track.box[3]*scale/2)});
+    if(newTrack?.id===track.id)queue(point,'新建 #'+track.id,col,4,true,track.box);
+    else if(!tentative||focused) queue(point,'#'+track.id,tint,focused?4:1,focused,track.box);
+  }
+  // Try multiple label anchors; clip labels to the plot, never over the axis captions.
+  ctx.font='600 11px Consolas, monospace';
+  for(const {pos:point,text,color,strong,box} of labels.sort((a,b)=>b.priority-a.priority)) {
+    if(!visible(point,2))continue;
+    const [x,y]=point,tw=Math.ceil(ctx.measureText(text).width)+10,th=17;
+    let dx=6,dy=6;
+    if(box)for(const pt of corners(box,p)){dx=Math.max(dx,Math.abs(pt[0]-x));dy=Math.max(dy,Math.abs(pt[1]-y))}
+    const options=[[x+dx+4,y-th/2],[x-dx-tw-4,y-th/2],[x-tw/2,y-dy-th-4],[x-tw/2,y+dy+4],
+      [x+dx+4,y-dy-th],[x-dx-tw-4,y+dy],[x+dx+4,y+dy],[x-dx-tw-4,y-dy-th]];
+    let hit=options.find(([a,b0])=>a>=l&&a+tw<=r&&b0>=t&&b0+th<=b &&
+        !occupied.some(o=>a<o[2]+2&&a+tw>o[0]-2&&b0<o[3]+2&&b0+th>o[1]-2));
+    if(!hit && strong)hit=[clamp(options[0][0],l,r-tw),clamp(options[0][1],t,b-th)];
+    if(!hit)continue;
+    const [a,b0]=hit;occupied.push([a,b0,a+tw,b0+th]);
+    ctx.fillStyle=strong?color:'#0e1520ed';
+    ctx.beginPath();
+    if(ctx.roundRect)ctx.roundRect(a,b0,tw,th,3);else ctx.rect(a,b0,tw,th);ctx.fill();
+    ctx.fillStyle=strong?'#081720':color;
+    ctx.textAlign='left';ctx.fillText(text,a+5,b0+12);
+  }
+  if(!dets.length && !side.views.length && !(offline&&gt.length)) {
+    ctx.fillStyle='#93a5bb';ctx.font='13px "Microsoft YaHei",sans-serif';ctx.textAlign='center';
+    ctx.fillText('当前帧无检测或存活轨迹',(l+r)/2,(t+b)/2);
+  }
+  ctx.restore();
+}
+function render() {
+  const c=scenario(), frames=records(), f=current();
+  const n=frames.length, frac=i=>100*clamp(i/Math.max(1,n-1),0,1)+'%';
+  $('prev').disabled=pos===0;$('next').disabled=pos===n-1;
+  $('play').disabled=n<2;
+  $('seek').max=String(n-1);$('seek').value=String(pos);
+  $('seek').setAttribute('aria-valuetext','第 '+f.frame+' 帧');
+  $('progress').style.width=frac(pos);
+  $('number').textContent=f.frame;$('last').textContent=frames[n-1].frame;
+  $('inspector').hidden=$('gt-key').hidden=!offline;
+  const altered=offline && mode==='controlled' && hasControlled(c);
+  $('gap').hidden=$('return-mark').hidden=!altered;
+  if(offline) {
+    $('truth').textContent=c.tid!=null?'参考目标 GT '+c.tid:'参考标注';
+    $('phase').textContent='';
+    if(altered) {
+      const start=c.start,end=c.start+c.gap;
+      const first=frames[0].frame;
+      $('gap').style.left=frac(start-first-.5);
+      $('gap').style.width=frac(c.gap);
+      $('return-mark').style.left=frac(end-first);
+      const phase=f.frame<start?'缺口前':f.frame<end?'人工删框 '+(f.frame-start+1)+' / '+c.gap:
+        f.frame<end+3?'重现窗口 '+(f.frame-end+1)+' / 3':'重现后';
+      $('phase').textContent='第 '+start+'–'+(end-1)+' 帧删框 · '+phase;
+    }
+    $('note').textContent=(mode==='original' && hasControlled(c))?'原始检测流，未删框。':(c.note||'');
+  } else {
+    $('truth').textContent=$('phase').textContent=$('note').textContent='';
+  }
+  $('scale').textContent=Math.round(camera.zoom*100)+'%';
+  $('less').disabled=camera.zoom<=.5;
+  $('more').disabled=camera.zoom>=8;
+  for(const panel of panels)paint(panel,f);
+}
+function playIcon() {
+  $('glyph').setAttribute('d',timer==null?'M6 3l15 9-15 9Z':'M5 4h5v16H5zM14 4h5v16h-5z');
+  $('play').setAttribute('aria-label',timer==null?'播放':'暂停');
+}
+function pause() {
+  if(timer!=null)window.clearInterval(timer);
+  timer=null;playIcon();
+}
+function play() {
+  pause();
+  if(records().length<2)return;
+  if(pos===records().length-1){pos=0;render()}
+  timer=window.setInterval(()=>{
+    pos=Math.min(pos+1,records().length-1);render();
+    if(pos===records().length-1)pause();
+  },1000/Number($('speed').value));
+  playIcon();
+}
+const toggle=()=>timer==null?play():pause();
+function move(i) {
+  pause();pos=clamp(Math.round(i),0,records().length-1);render();
+}
+function seek(frame) {
+  const i=records().findIndex(f=>f.frame>=frame);move(i<0?records().length-1:i);
+}
+function clearCamera() {
+  camera={zoom:1,dx:0,dz:0};
+  panels.forEach(panel=>panel.selected=null);
+}
+function setMode(which) {
+  if(!['controlled','original'].includes(which))throw RangeError('Unknown input');
+  pause();
+  const frame=current()?.frame ?? scenario().first;
+  mode=which==='controlled' && hasControlled(scenario()) ? 'controlled' : 'original';
+  for(const m of ['controlled','original'])$(m).setAttribute('aria-pressed',String(m===mode));
+  $('controlled').disabled=!hasControlled(scenario());
+  panels.forEach(panel=>panel.selected=null);
+  seek(frame);
+}
+function selectCase(which) {
+  pause();index=clamp(Math.round(which),0,cases.length-1);
+  pos=0;clearCamera();
+  const c=scenario();
+  $('scenario').value=String(index);
+  $('source').textContent=c.kind==='synthetic'?'合成样例 · 几何示意':'KITTI Tracking · PointRCNN';
+  $('source').classList.toggle('synthetic',c.kind==='synthetic');
+  $('prior').disabled=index===0;$('nextCase').disabled=index===cases.length-1;
+  mode='original';setMode('controlled');
+}
+function setOffline(value) {
+  offline=Boolean(value);$('offline').checked=offline;render();
+}
+function zoomBy(factor) {
+  camera.zoom=clamp(camera.zoom*factor,.5,8);render();
+}
+function resetView() { clearCamera();render(); }
+$('scenario').onchange=e=>selectCase(Number(e.target.value));
+$('prior').onclick=()=>selectCase(index-1);$('nextCase').onclick=()=>selectCase(index+1);
+$('offline').onchange=e=>setOffline(e.target.checked);
+for(const m of ['controlled','original'])$(m).onclick=()=>setMode(m);
+$('prev').onclick=()=>move(pos-1);$('next').onclick=()=>move(pos+1);
+$('play').onclick=toggle;$('seek').oninput=e=>move(Number(e.target.value));
+$('speed').onchange=()=>{if(timer!=null)play()};
+$('more').onclick=()=>zoomBy(1.25);$('less').onclick=()=>zoomBy(.8);$('fit').onclick=resetView;
+for(const panel of panels) {
+  const el=panel.canvas;
+  let drag=null;
+  el.onpointerdown=e=>{
+    if(e.button!==0)return;
+    el.setPointerCapture(e.pointerId);
+    drag={x:e.clientX,y:e.clientY,dx:camera.dx,dz:camera.dz,moved:false};
+  };
+  el.onpointermove=e=>{
+    if(!drag || !panel.projection)return;
+    const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
+    if(!drag.moved && Math.hypot(dx,dy)<3)return;
+    drag.moved=true;
+    camera.dx=drag.dx-dx/panel.projection.scale;
+    camera.dz=drag.dz+dy/panel.projection.scale;
+    render();
+  };
+  el.onpointerup=e=>{
+    if(drag && !drag.moved) {
+      const rect=el.getBoundingClientRect();
+      const dist=a=>Math.hypot(a.point[0]-e.clientX+rect.left,a.point[1]-e.clientY+rect.top);
+      const hit=panel.hit.filter(a=>dist(a)<=a.radius).sort((a,b)=>dist(a)-dist(b))[0];
+      panel.selected=hit && panel.selected!==hit.id ? hit.id : null;render();
+    }
+    drag=null;
+  };
+  el.onpointercancel=el.onlostpointercapture=()=>{drag=null};
+  el.ondblclick=resetView;
+  el.addEventListener('wheel',e=>{
+    if(e.ctrlKey||e.metaKey)return;
+    e.preventDefault();zoomBy(e.deltaY<0?1.15:1/1.15);
+  },{passive:false});
+}
+document.addEventListener('keydown',e=>{
+  if(e.altKey||e.ctrlKey||e.metaKey||e.target.tagName==='SELECT')return;
+  if(e.code==='Space' && e.target.type==='checkbox')return;
+  const action={Space:toggle,ArrowLeft:()=>move(pos-1),ArrowRight:()=>move(pos+1),
+    Home:()=>move(0),End:()=>move(records().length-1),BracketLeft:()=>selectCase(index-1),
+    BracketRight:()=>selectCase(index+1),KeyT:()=>setOffline(!offline),KeyR:resetView}[e.code];
+  if(action){e.preventDefault();action()}
+});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
+window.addEventListener('resize',render);
+if(window.ResizeObserver) {
+  const observer=new ResizeObserver(()=>{for(const panel of panels)paint(panel,current())});
+  panels.forEach(panel=>observer.observe(panel.canvas));
+}
+selectCase(0);
+window.gaptrack=Object.freeze({
+  selectCase,setMode,seek,setOffline,play,pause,resetView,
+  state:()=>({index,mode,offline,frame:current().frame,playing:timer!=null,frames:records().length})
+});
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,27 @@
+{
+  "protocol": "GapTrack3D-v1",
+  "SHA256": {
+    "src/gaptrack/__init__.py": "991bc22b29435114dc514c59111b6407b79a67f0a6e7b54f9babcf52e3d38880",
+    "src/gaptrack/data.py": "ae53b3ddedc990631be7b9b0ab6af2bb947346a9f2e52a31c301a7468e9c5148",
+    "src/gaptrack/geometry.py": "76020502b3ee337be96e9ba9036e5af86ac70731cc2b08d3457038895f69135e",
+    "src/gaptrack/kalman.py": "5b050020c42cf28da644c8f6827109dd575916622afdbc44191ae716b4501640",
+    "src/gaptrack/tracker.py": "5e39c36c2ad5994bd901de8ad35542f516e95f7223660d099b2176c05e32eff0",
+    "src/gaptrack/types.py": "6a7be923c1d751db6d1675636ffae3a9f9d5dc33f1041ca2ac8ff9e515e87b8a",
+    "evaluation/__init__.py": "a781586d38ea746ee9448ac2bc3c0c0f16bbe98a0f66dcb5ce01000d0ca5fcc6",
+    "evaluation/labels.py": "d2bf8ceb111340f4248ddeea429244e11be9d698e5c3fe1bc83366f1eadaa119",
+    "evaluation/protocol.py": "91a1a6c16b55fb98869415bb49afd345d6f6cc83dbc7140cb84d623e87c1c34d",
+    "evaluation/replay.py": "e1dbfaceeb8167241c78d375380bda901024565ff2292797b46ba420b2d8dd98",
+    "configs/experiment.json": "2b016b28c74bc68f39fe1d8401a26d80a7817adb200116e948dad293cba42390",
+    "configs/selected.json": "06b4c43f674c21c55b68cc5a5f9ccb629cb15c7ec81a1020964d0e3e423f5efa",
+    "configs/sources.json": "095c38ebc65756716a9bda3a9c72bcd1f0b4729b5df7cac5826b6330ab23e953",
+    "reports/DESIGN.md": "96e2443ca69e3bc7875df593aaf5cc2fbc3d38a2868a6ed898801bedd4e875f5",
+    "reports/SELECTION.md": "f4d1b2d0241acde107f4a8ce4d91c18ef1e023fe7934f75bd3a4a6bc50546503",
+    "reports/tuning.csv": "a3d053527367957b6bf38c21adb869b508e84262f28944a2a50e13b6bd725ad6",
+    "reports/exclusions.csv": "5500ec6a8148dd4fdaed7d7f0ea9db0ae34429d490142aef3b9efe5068a6ae60",
+    "tools/context.py": "cab66626fac26611f45e026cf46a9867ada3962cff292fc6bd991f2dbfd7e5e5",
+    "tools/freeze.py": "9d41a96dc0d1d81c762e0bb7717b40c9d293454b57ac4e2141744e30f2858f73",
+    "tools/tune.py": "66b2815e79e6059eda031cea3843f090f4b996fd5bf9f1bada23ff010640cf5c",
+    "tools/experiment.py": "92a6b514f6e9615ca3ec9c129c9b85454227e4c27f7256368b2efe5ba718c090",
+    "reports/interventions.json": "282ad3954543b5530925f76a925ec4452c84fec05f5914ffef195a2f40195805"
+  }
+}

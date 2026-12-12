@@ -1,0 +1,167 @@
+{
+  "repository": "xinshuoweng/AB3DMOT",
+  "commit": "61f3bd72574093e367916c757b4747ca445f978c",
+  "files": [
+    {
+      "path": "scripts/KITTI/evaluate_tracking.seqmap.val",
+      "git_blob": "3dc07011213aedf71126a6450b23bc48f73946ba",
+      "sha256": "eb2835fbb2e0567bcc1442ec4b44cc449c2969a1a93a077eb723622400f64985",
+      "bytes": 274,
+      "lines": 11
+    },
+    {
+      "path": "data/KITTI/detection/pointrcnn_Car_val/0012.txt",
+      "git_blob": "093837cc7e0eeeaa42aa98b1ced9378d9db13c0f",
+      "sha256": "7e1ad894f685192b8c03c64cb5ce54f27d3787e720cc5a0958e446636921365e",
+      "bytes": 26361,
+      "lines": 248
+    },
+    {
+      "path": "scripts/KITTI/label/0012.txt",
+      "git_blob": "4c160168a7a08120f18914b68dd443760e43ab90",
+      "sha256": "304d0bf651529249e1b3a997114376f7c74c9df815d1a7ecf5654fdf3c3552d6",
+      "bytes": 49813,
+      "lines": 354
+    },
+    {
+      "path": "data/KITTI/detection/pointrcnn_Car_val/0006.txt",
+      "git_blob": "c551cf90e14d2111dd41d39b6e2f3170333f5b98",
+      "sha256": "99894146dae2bd31f113ac45a5d176fb848c58a9c7b9f2d5afd0448fc58e4033",
+      "bytes": 99273,
+      "lines": 918
+    },
+    {
+      "path": "scripts/KITTI/label/0006.txt",
+      "git_blob": "b5825c772cf9de6edf336614ce682b1e93397485",
+      "sha256": "9b712c3530e7383aa144881e40409426618fae9002d7bb51050dcd81925320df",
+      "bytes": 208860,
+      "lines": 1446
+    },
+    {
+      "path": "data/KITTI/detection/pointrcnn_Car_val/0014.txt",
+      "git_blob": "bc8269b969b0b9c8d0ee649e3ca79c360a535f37",
+      "sha256": "7149e25647b649c386616ae3b30e55a5d1aeebd0202424274e0c3270f89a463a",
+      "bytes": 70152,
+      "lines": 654
+    },
+    {
+      "path": "scripts/KITTI/label/0014.txt",
+      "git_blob": "8ab188110cdface516595ac0cff33f77e7891c1e",
+      "sha256": "2410ee567142c11f4e0c62da47bc1ea3dafbb339eb50ce1e581a9b3b8bcb8d47",
+      "bytes": 110080,
+      "lines": 798
+    },
+    {
+      "path": "data/KITTI/detection/pointrcnn_Car_val/0001.txt",
+      "git_blob": "0dbc894a0b5bada269dfc345cb8a68b7e23208f1",
+      "sha256": "a64353d4f9da8911fb18891c6f343f26b8d7fea3e47a5c429b201f982fd883bf",
+      "bytes": 475824,
+      "lines": 4418
+    },
+    {
+      "path": "scripts/KITTI/label/0001.txt",
+      "git_blob": "0b947328eef1fc58ae1fd7e3ca1e887bde9d86a0",
+      "sha256": "267c8158eba4581729f84ba971d7c35bb8a0bf1bd3443b7edb6e601cbc21d08a",
+      "bytes": 598346,
+      "lines": 4271
+    },
+    {
+      "path": "data/KITTI/detection/pointrcnn_Car_val/0008.txt",
+      "git_blob": "35ccfb24685f38da3257798693cf16549eb7547f",
+      "sha256": "99d4a9294dd0232cb5e947eb6ed08b80bb8cef3ae8a001a040b52d678fd4f564",
+      "bytes": 195925,
+      "lines": 1809
+    },
+    {
+      "path": "scripts/KITTI/label/0008.txt",
+      "git_blob": "39f138904e4c5eb98187835fa8115f7e24352a1a",
+      "sha256": "6d67d1044f50e8cfdb4283f474191a9045bd166813beff4451ee668f542ff5b5",
+      "bytes": 295941,
+      "lines": 2088
+    },
+    {
+      "path": "data/KITTI/detection/pointrcnn_Car_val/0010.txt",
+      "git_blob": "881a83bad5d7afaed4629a31c2b907f5b121c3a2",
+      "sha256": "1c2b1eacca7ae680a450e2ba4d97d6d1ab76ee4a2241c71c6adb4833cd4b7104",
+      "bytes": 122903,
+      "lines": 1131
+    },
+    {
+      "path": "scripts/KITTI/label/0010.txt",
+      "git_blob": "9dd9d449c7a31b9eff8f9f96b61a56b477513bf3",
+      "sha256": "d4a1862adb05c25c6a701dcdb28d79062666ad439407242631548dbff0f7bbf6",
+      "bytes": 186021,
+      "lines": 1323
+    },
+    {
+      "path": "data/KITTI/detection/pointrcnn_Car_val/0013.txt",
+      "git_blob": "fdb153ca0b2afa6c9bf000999800e968cd23a7bc",
+      "sha256": "34817ad2289ec9fc9e86088268f6cb0639976797fe12b277ea4ae87347866569",
+      "bytes": 123912,
+      "lines": 1147
+    },
+    {
+      "path": "scripts/KITTI/label/0013.txt",
+      "git_blob": "99cd27e260aa9bdf971f89c74c8f3d53db80be84",
+      "sha256": "29275f8a808298e4c816787bcc68d8cb891a1eeaf29e80081548af4493a41180",
+      "bytes": 350256,
+      "lines": 2410
+    },
+    {
+      "path": "data/KITTI/detection/pointrcnn_Car_val/0015.txt",
+      "git_blob": "c545eb17b9f61742fb96a341bb0cfba03f117e6f",
+      "sha256": "adffe475622c87a5978e52d44ff924d09840883e199a5fba96d7679374d74369",
+      "bytes": 187302,
+      "lines": 1738
+    },
+    {
+      "path": "scripts/KITTI/label/0015.txt",
+      "git_blob": "b2efe5104e359b9a11fafff7cf9d23143601297b",
+      "sha256": "54787b567aa27c390c345b51e1b408ce0b07ec321b26496ee66a8cf05c2fa40c",
+      "bytes": 502737,
+      "lines": 3495
+    },
+    {
+      "path": "data/KITTI/detection/pointrcnn_Car_val/0016.txt",
+      "git_blob": "13513af82d15077c3e021bf2d8b0007340d1ea94",
+      "sha256": "3c3614631432bf3d2854c317cd53b6282265e1daa81e5d3460b2df8e3e714644",
+      "bytes": 158659,
+      "lines": 1458
+    },
+    {
+      "path": "scripts/KITTI/label/0016.txt",
+      "git_blob": "2cbca8be911fe87240b61cec02dacedcb092dcf4",
+      "sha256": "28ea0edb2f582bb9b6de436d33103ae65f8c6a7b44142d72b08385ee3ea78c75",
+      "bytes": 589399,
+      "lines": 4145
+    },
+    {
+      "path": "data/KITTI/detection/pointrcnn_Car_val/0018.txt",
+      "git_blob": "a88cb4e297b75b356fcac652116819c4cb5d6a8f",
+      "sha256": "2afda5bcd2eeee3b1f316a47e747420cbad87f2f2daa06ecacf04baad6909bdd",
+      "bytes": 250414,
+      "lines": 2311
+    },
+    {
+      "path": "scripts/KITTI/label/0018.txt",
+      "git_blob": "2bd12cd8f9662bf6695bfb3d29ba6c98f67ae17b",
+      "sha256": "02298e3cd13a77eb14b511aa66c8dd126680305f856bc4247fe2971b9598b0d8",
+      "bytes": 247793,
+      "lines": 1794
+    },
+    {
+      "path": "data/KITTI/detection/pointrcnn_Car_val/0019.txt",
+      "git_blob": "936286c8bbe43c94fb92bd2d06dba9e00637b55b",
+      "sha256": "50baab3361b21e84faeae05a3299fde5737f3a176451ba8bc17bb5c5246d11dd",
+      "bytes": 507797,
+      "lines": 4699
+    },
+    {
+      "path": "scripts/KITTI/label/0019.txt",
+      "git_blob": "6b1d9a727c73ed63b9b1561d4882d831cef98458",
+      "sha256": "721ac76b2353f019003c91d5de1b17ba87da966ce52437709af02fa6750ff125",
+      "bytes": 1594388,
+      "lines": 11192
+    }
+  ]
+}

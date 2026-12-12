@@ -1,0 +1,23 @@
+{
+  "python": "3.12.7",
+  "numpy": "1.26.4",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "cpu": "Intel64 Family 6 Model 154 Stepping 3, GenuineIntel",
+  "logical_cores": 20,
+  "thread_pools": [
+    [
+      "mkl",
+      1
+    ],
+    [
+      "openmp",
+      1
+    ]
+  ],
+  "warmup_per_method": 50,
+  "wall_seconds": 37.079,
+  "peak_wset_bytes": 100192256,
+  "lock": "15b7f1c3204e060746610c9f2bfaab8ee4b08486b130b5ad8076c31dbf635a60",
+  "data_frames": 3919,
+  "method_trials": 9700
+}

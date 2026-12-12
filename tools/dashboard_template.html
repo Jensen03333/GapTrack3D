@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GapTrack3D · 连续漏检与身份恢复</title>
+<style>
+:root{--ink:#102f3b;--ink2:#304e5b;--muted:#556e79;--line:#dae3e5;--sea:#007469;--rust:#ae4716;--bg:#f3f6f6;--white:#fff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font:15px/1.62 "Segoe UI","Microsoft YaHei",sans-serif;color:var(--ink);font-variant-numeric:tabular-nums}h1,h2,h3,p{margin:0}a{color:var(--sea);text-underline-offset:4px}header{background:#102e3c;color:#faffff}
+.wrap{max-width:1200px;margin:0 auto;padding:0 35px}.nav,.bar,.legend,.tools,.flex,.key{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.nav,.bar{justify-content:space-between}.nav{padding:19px 0;border-bottom:1px solid #365563}.brand{letter-spacing:.6px;font-size:18px;font-weight:700}.brand i{font-style:normal;color:#6edace}.tag{font-size:13px;color:#b3d0d7}.open{color:#efffff;text-decoration:none;padding:5px 13px;border-radius:6px;border:1px solid #659199;font-size:14px}.open:hover{background:#20495a}
+.hero{padding:31px 0 30px}.over{color:#7adcd3;font:600 12px/1.5 Consolas,monospace;letter-spacing:1.4px}.hero h1{font-size:clamp(23px,3vw,35px);line-height:1.35;margin:9px 0;letter-spacing:-.4px}.hero p{max-width:940px;color:#c8dce2}
+.lead{display:grid;grid-template-columns:1fr 1fr 1fr;gap:20px;padding-bottom:28px}.lead div{border-left:2px solid #42616e;padding-left:18px}.lead div:first-child{border-color:#55c7ba}.lead b{font:600 clamp(23px,3vw,32px)/1.3 "Segoe UI",sans-serif;letter-spacing:-.5px;display:block}.lead span{color:#c2d6dc;font-size:13px}
+.tools{justify-content:space-between;padding:23px 0 18px}.tools label{font-size:13px;color:var(--muted);font-weight:600;white-space:nowrap}
+select,button{font:inherit;color:var(--ink);padding:7px 10px;cursor:pointer;background:white;border:1px solid #c4d3d6;border-radius:6px}select{margin-left:6px;font-weight:500}button[aria-pressed=true]{background:var(--ink);color:white;border-color:var(--ink)}
+section{border-radius:12px;border:1px solid var(--line);background:white;margin:0 0 17px;padding:23px 26px}h2{font-size:21px;letter-spacing:-.4px}h3{font-size:15px}.eyebrow{color:var(--sea);font:600 13px Consolas;letter-spacing:.7px;margin-right:9px}.muted,small{font-size:13px;color:var(--muted)}.muted{margin-top:5px}.charts{display:grid;grid-template-columns:1fr 1fr;gap:22px;margin-top:19px}.chart{min-width:0}.chart h3{display:flex;justify-content:space-between;gap:9px}.chart svg{display:block;width:100%;overflow:visible}.legend{font-size:14px;gap:22px}.legend b{margin-right:5px}.base{color:var(--rust)}.e5{color:var(--sea)}.callout{background:#edf7f5;padding:12px 16px;border-radius:7px;font-size:14px;color:#184b47;margin-top:12px}
+.scroll{overflow:auto;margin-top:14px}table{width:100%;border-collapse:collapse;text-align:right;font-size:14px;white-space:nowrap}td,th{padding:10px 11px;border-bottom:1px solid #e2eaeb}td:first-child,th:first-child{text-align:left}thead{background:#f1f5f5;color:#506672;font-size:13px}th{font-weight:600}tr:last-child td{border-bottom:0}.em td{background:#eff9f7;color:#07594e;font-weight:600}
+.tabs{display:flex;gap:5px;flex-wrap:wrap}.tabs button{min-width:52px;font-size:13px}.side{display:grid;grid-template-columns:1.04fr 1fr;gap:35px;margin-top:14px}.micro{height:9px;width:100%;display:flex;justify-content:center;min-width:116px;align-items:center}.micro i{width:49%;position:relative;height:9px}.micro span{width:1px;height:15px;background:#9ab1b4}
+ul{margin:11px 0 2px;padding-left:20px}li{margin:7px 0}.rule{color:var(--ink2);font-size:14px}.fine{font-size:13px;color:var(--muted);padding:5px 0 34px}.foot{display:grid;grid-template-columns:1fr 1fr;gap:35px}strong{font-weight:650}
+@media(max-width:830px){.wrap{padding:0 16px}.charts,.foot,.side{grid-template-columns:1fr;gap:17px}.nav .tag{display:none}.lead{gap:13px}.lead div{padding-left:9px}.lead span{font-size:12px}.tools{gap:9px}.flex{gap:7px}section{padding:18px 15px}.tools select{max-width:180px}.hero{padding:23px 0}h2{font-size:18px}td,th{padding:9px}}
+@media print{body{font-size:12px;background:white}header{-webkit-print-color-adjust:exact;print-color-adjust:exact}.open{display:none}section{break-inside:avoid}select{border:0}.wrap{padding:0}.scroll{overflow:visible}td,th{padding:4px;font-size:11px}}
+</style></head><body>
+<header><div class="wrap">
+<div class="nav"><div class="flex"><div class="brand">GapTrack<i>3D</i></div><div class="tag">连续漏检与身份恢复研究</div></div><a class="open" href="GapTrack3D_replay.html">打开双轨回放　↗</a></div>
+<div class="hero"><div class="over">KITTI TRACKING　 /　 CAR　 /　 8 条内部留出序列</div>
+<h1>连续漏检 5 帧，加入重关联策略后恢复率持平</h1>
+<p>在预设的主比较中，加入运动门限和歧义拒绝后，恢复率持平。漏检 10 帧时，E5 净多恢复 3 个事件，但收益集中于序列 0001。原始输入上，E5 减少了 3 次身份切换，同时增加 7 次轨迹中断。</p></div>
+<div class="lead"><div><b>97.04%</b><span>主档恢复率　E2 与 E5 均为 164 / 169</span></div><div><b>7 胜　4 负</b><span>漏检 10 帧的配对结果　另有 157 次持平</span></div><div><b>+117</b><span>原始序列的误报增量　1,786 → 1,903</span></div></div>
+</div></header>
+<main class="wrap">
+<div class="tools"><strong>探索实验结果</strong><div class="flex">
+<label>数据<select id="split"><option value="holdout">留出集 · 8 条</option><option value="dev">开发集 · 3 条</option></select></label>
+<label>3D IoU<select id="threshold"><option value="0.5">0.50</option><option value="0.25">0.25</option></select></label>
+<label>分母<select id="subset"><option value="all">全部入选事件</option><option value="common">五组均已建轨</option></select></label>
+<label>对照<select id="base"><option value="E2">E2　延长保留</option><option value="E4">E4　运动门限</option></select></label>
+</div></div>
+<section>
+<div class="bar"><h2><span class="eyebrow">01</span>漏检长度与恢复表现</h2><div class="legend"><span class="base" id="basekey"></span><span class="e5"><b>●</b> E5　歧义拒绝</span></div></div>
+<p class="muted" id="filter"></p>
+<div class="charts"><div class="chart"><h3>原 ID 正确恢复率 <small id="rateNote"></small></h3><div id="curve"></div></div><div class="chart"><h3>错误复用率 <small id="badNote"></small></h3><div id="wrong"></div></div></div>
+<div class="callout" id="conclusion"></div>
+</section>
+<section><div class="bar"><h2><span class="eyebrow">02</span>五组对照与逐序列配对</h2><div class="tabs" id="tabs" aria-label="缺口长度"></div></div>
+<p class="muted">选择连续删除的帧数。每次只删一个目标，其余车辆的检测保持不变。</p>
+<div class="scroll" id="compare"></div>
+<div class="bar" style="margin-top:24px"><h3 id="pairTitle"></h3><small>每个事件最多贡献 1 次胜、负或平</small></div>
+<div class="scroll" id="pairs"></div>
+<p class="muted">胜表示仅 E5 恢复，负表示仅对照方法恢复，平表示恢复与否相同。N/A 表示分母为零。等待时间只计算成功样本，从重现帧 0 起算。</p>
+</section>
+<section><h2><span class="eyebrow">03</span>未删框时的跟踪代价</h2><p class="muted" id="normal"></p><div class="scroll" id="original"></div><div class="callout" id="changes"></div>
+<p class="muted" id="performance"></p></section>
+<section class="foot"><div><h2><span class="eyebrow">04</span>如何读这些结果</h2>
+<ul class="rule"><li>每条序列每档最多抽 24 个事件，缺口前一帧、缺口内和重现后三个帧位必须原本有明确匹配。同一目标的多个时间段可能重叠。</li>
+<li>旧 ID 只靠预测延续不算成功。重现窗口中只要旧 ID 匹配到另一辆可评估车，就优先记为错误复用。</li>
+<li>预设主比较为留出集、IoU 0.50、全部入选事件、漏检 5 帧、E5 对 E2。页面顶部始终保留这套口径的结论。</li></ul></div>
+<div><h2>结论边界</h2><ul class="rule"><li>10 帧档去掉 0001 后，E5 恢复 134 / 144，E2 恢复 136 / 144。序列差异足以影响汇总方向。</li><li>留出集的主门限下，E4 与 E5 受控恢复和错用次数相同。没有证据证明歧义拒绝单独提高了恢复率。</li><li>未观察到错误复用不代表风险为零。开发序列 0006 中就出现过一次。人工删框只测试漏检鲁棒性，不能替代真实遮挡分析。</li></ul></div></section>
+<div class="fine">本地非商业研究　·　数据来自 <a href="https://www.cvlibs.net/datasets/kitti/">KITTI</a>（Geiger 等，2012）与 <a href="https://github.com/xinshuoweng/AB3DMOT/blob/61f3bd72574093e367916c757b4747ca445f978c/docs/KITTI.md">AB3DMOT</a>（Weng 等，2020）提供的 PointRCNN 输出。采用项目内部 3D 评分，无法与官方榜单直接比较。</div>
+</main>
+<script>
+const d=__RESULTS__, get=id=>document.getElementById(id), gaps=[1,3,5,10], names={E1:'短保留',E2:'延长保留',E3:'活跃优先',E4:'运动门限',E5:'歧义拒绝'};
+let gap=5;
+const pct=(k,n)=>+n?(+k*100/+n).toFixed(2)+'%':'N/A';
+const sign=n=>(n>0?'+':'')+n, ss=(n,digits=2)=>sign(+n.toFixed(digits));
+function table(head,body,ids=[]){return '<table><thead><tr>'+head.map(x=>'<th>'+x+'</th>').join('')+'</tr></thead><tbody>'+body.map((r,i)=>'<tr class="'+(ids.includes(i)?'em':'')+'">'+r.map(x=>'<td>'+x+'</td>').join('')+'</tr>').join('')+'</tbody></table>'}
+function plot(a,b,k,lo,hi){
+ const y=v=>169-(v-lo)*130/(hi-lo), x=i=>78+125*i;
+ let svg='<svg role="img" aria-label="'+(k===6?'正确恢复率':'错误复用率')+'，按漏检帧数比较" viewBox="0 0 510 216" font-family="Segoe UI,Microsoft YaHei" font-size="12.5">';
+ for(let i=0;i<=4;i++){
+  const v=lo+(hi-lo)*i/4,yy=y(v);
+  svg+='<path stroke="#d8e3e5" d="M53 '+yy+'H486"/><text x="43" y="'+(yy+4)+'" fill="#59717b" text-anchor="end">'+(+v.toFixed(2))+'%</text>';
+ }
+ const points=rows=>rows.map(r=>100*r[k]/r[5]), p=points(a),q=points(b);
+ for(let i=0;i<4;i++){
+  if(gaps[i]===gap)svg+='<rect x="'+(x(i)-24)+'" y="27" width="48" height="153" fill="#098579" fill-opacity=".07" rx="6"/>';
+  svg+='<text x="'+x(i)+'" y="203" text-anchor="middle" fill="#425e69">'+gaps[i]+' 帧</text>';
+ }
+ svg+='<polyline points="'+q.map((v,i)=>x(i)+','+y(v)).join(' ')+'" fill="none" stroke="#007469" stroke-width="3"/>';
+ svg+='<polyline points="'+p.map((v,i)=>x(i)+','+y(v)).join(' ')+'" fill="none" stroke="#b35120" stroke-width="2.1" stroke-dasharray="6 5"/>';
+ p.forEach((v,i)=>{
+  const vv=q[i], xx=x(i),ya=y(v),yb=y(vv), label=get('base').value+' '+a[i][k]+'/'+a[i][5]+'，E5 '+b[i][k]+'/'+b[i][5];
+  svg+='<g><title>'+label+'</title><rect x="'+(xx-6)+'" y="'+(ya-6)+'" width="12" height="12" fill="#fff" stroke="#b35120" stroke-width="2"/><circle cx="'+xx+'" cy="'+yb+'" r="4" fill="#007469"/>';
+  const lb=(s,yy,c)=>'<text x="'+xx+'" y="'+yy+'" text-anchor="middle" fill="'+c+'" font-weight="600">'+s.toFixed(2)+'%</text>';
+  if(Math.abs(v-vv)<.0001)svg+=lb(v,ya-12,'#274b59');
+  else svg+=lb(v,ya+(v>vv?-12:19),'#a44516')+lb(vv,yb+(vv>v?-12:19),'#007469');
+  svg+='</g>';
+ });
+ return svg+'</svg>';
+}
+function render(){
+ const s=get('split').value,t=get('threshold').value,u=get('subset').value,m=get('base').value;
+ const all=d.summary.filter(r=>r[0]===s&&r[1]===t&&r[2]===u), match=M=>all.filter(r=>r[3]===M);
+ const a=match(m),b=match('E5'), ms=Object.keys(names);
+ const selected=all.filter(r=>+r[4]===gap), n=selected[0][5];
+ const comp=d.paired.filter(r=>r[0]===s&&r[1]===t&&r[2]===u&&r[3]==='E5-'+m&&+r[4]===gap), full=comp.find(r=>r[5]==='ALL');
+ const raw=d.raw.filter(r=>r[0]===s&&r[1]===t),speed=d.speed.filter(r=>r[0]===s);
+ get('filter').textContent=(s==='holdout'?'内部留出集':'开发集')+'　·　3D IoU ≥ '+Number(t).toFixed(2)+'　·　'+(u==='all'?'所有入选事件':'五种方法在缺口前均已建轨的事件')+'　·　四档样本量依次为 '+b.map(r=>r[5]).join(' / ');
+ get('basekey').innerHTML='<b>□</b> '+m+'　'+names[m];
+ const low=Math.max(0,Math.floor((Math.min(...a.concat(b).map(r=>100*r[6]/r[5]))-2)/10)*10);
+ get('curve').innerHTML=plot(a,b,6,low,100);
+ get('wrong').innerHTML=plot(a,b,7,0,Math.max(2,Math.ceil(Math.max(...a.concat(b).map(r=>100*r[7]/r[5])))));
+ get('rateNote').textContent='纵轴从 '+low+'% 起';
+ get('badNote').textContent=a.concat(b).every(r=>+r[7]===0)?'两条曲线重合，均为 0':'错误复用优先于成功判定';
+ get('conclusion').textContent='漏检 '+gap+' 帧时，E5 恢复 '+full[7]+' / '+n+'，'+m+' 恢复 '+full[8]+' / '+n+'，相差 '+ss(100*(full[7]-full[8])/n)+' 个百分点。E5 单独恢复 '+full[9]+' 次，'+m+' 单独恢复 '+full[10]+' 次。';
+ get('tabs').innerHTML=gaps.map(g=>'<button type="button" data-gap="'+g+'" aria-pressed="'+(g===gap)+'">'+g+' 帧</button>').join('');
+ get('tabs').querySelectorAll('button').forEach(btn=>btn.onclick=()=>{gap=+btn.dataset.gap;render();get('tabs').querySelector('[aria-pressed=true]').focus({preventScroll:true})});
+ get('compare').innerHTML=table(['方案','恢复 / N','恢复率','错用 / N','错用率','未恢复','未建轨','无法判定','覆盖率','平均等待（帧）'],selected.map(r=>[r[3]+'　'+names[r[3]],r[6]+' / '+n,pct(r[6],n),r[7]+' / '+n,pct(r[7],n),r[8],r[9],r[10],pct(r[11],n),r[12]==='N/A'?'N/A':Number(r[12]).toFixed(2)]),[4]);
+ get('pairTitle').textContent=gap+' 帧档　·　E5 对 '+m;
+ const micro=r=>{let v=r[7]-r[8],w=Math.min(100,Math.abs(v)*100/Math.max(1,...comp.slice(0,-1).map(o=>Math.abs(o[7]-o[8]))));return '<div class="micro"><i style="background:linear-gradient(to left,#ba541e '+(v<0?w:0)+'%,transparent 0%)"></i><span></span><i style="background:linear-gradient(to right,#168476 '+(v>0?w:0)+'%,transparent 0%)"></i></div>'};
+ get('pairs').innerHTML=table(['序列','事件数',m+' 恢复','E5 恢复','胜 / 负 / 平','净增次数','净增方向','恢复率差（百分点）'],comp.map(r=>[r[5]==='ALL'?'合计':r[5],r[6],r[8],r[7],r.slice(9,12).join(' / '),sign(r[7]-r[8]),!+r[6]||r[5]==='ALL'?'—':micro(r),+r[6]?ss((r[7]-r[8])*100/r[6]):'N/A']),[comp.length-1]);
+ get('original').innerHTML=table(['方法','匹配 TP','误报 FP','漏报 FN','身份切换','碎片 FRAG','召回率','P50（ms）','P95（ms）'],raw.map(r=>{const z=speed.find(o=>o[1]===r[2]);return [r[2]+'　'+names[r[2]],...r.slice(3,8),(100*r[8]).toFixed(2)+'%',(+z[4]).toFixed(3),(+z[5]).toFixed(3)]}),[4]);
+ const baseline=raw.find(r=>r[2]===m),last=raw.find(r=>r[2]==='E5');
+ get('normal').textContent=(s==='holdout'?'留出集':'开发集')+'共 '+speed[0][2]+' 个原始帧位，平均每帧 '+Number(speed[0][3]).toFixed(2)+' 个输入框。此表只随数据集与评估门限切换。';
+ get('changes').textContent='E5 相对 '+m+' 的变化　　误报 '+sign(last[4]-baseline[4])+'　　漏报 '+sign(last[5]-baseline[5])+'　　身份切换 '+sign(last[6]-baseline[6])+'　　轨迹碎片 '+sign(last[7]-baseline[7])+'　　召回率 '+ss(100*(last[8]-baseline[8]),3)+' 个百分点';
+ get('performance').textContent='i7-12700H，数学库单线程，每种方法预热 50 帧。仅统计跟踪更新，不含检测、评估和渲染。整次批量实验耗时 '+d.time+' 秒，进程峰值工作集 '+d.peak+' MiB。';
+}
+document.querySelectorAll('select').forEach(el=>el.addEventListener('change',render));render();
+</script></body></html>
